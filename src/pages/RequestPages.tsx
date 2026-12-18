@@ -1,5 +1,6 @@
 import type { FormEvent, ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { DarkCallout, LinkButton, PageIntro } from '../components/Ui'
 
 function Field({
@@ -147,10 +148,55 @@ function BookingPage() {
 
 function QuotePage() {
   const navigate = useNavigate()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
-  function submitQuote(event: FormEvent<HTMLFormElement>) {
+  async function submitQuote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    navigate('/quote-confirmation')
+    if (isSubmitting) return
+
+    const formData = new FormData(event.currentTarget)
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const response = await fetch('/api/request-quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(formData.entries())),
+      })
+      const result: unknown = await response.json()
+
+      if (!response.ok) {
+        const message =
+          typeof result === 'object' &&
+          result !== null &&
+          'error' in result &&
+          typeof result.error === 'string'
+            ? result.error
+            : 'We could not send your request. Please try again or email techwithernie@gmail.com.'
+        setSubmitError(message)
+        return
+      }
+
+      if (
+        typeof result !== 'object' ||
+        result === null ||
+        !('confirmationSent' in result) ||
+        typeof result.confirmationSent !== 'boolean'
+      ) {
+        setSubmitError('We could not confirm your request. Please try again or email techwithernie@gmail.com.')
+        return
+      }
+
+      navigate('/quote-confirmation', {
+        state: { confirmationSent: result.confirmationSent },
+      })
+    } catch {
+      setSubmitError('We could not send your request. Please try again or email techwithernie@gmail.com.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -162,7 +208,15 @@ function QuotePage() {
       />
       <div className="mx-auto grid max-w-6xl gap-5 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,2fr)_minmax(260px,.8fr)] lg:px-10">
         <FormPanel title="Your project details">
-          <form className="grid gap-3 sm:grid-cols-2" onSubmit={submitQuote}>
+          <form
+            aria-busy={isSubmitting}
+            className="grid gap-3 sm:grid-cols-2"
+            onSubmit={submitQuote}
+          >
+            <div aria-hidden="true" className="absolute left-[-10000px] top-auto size-px overflow-hidden">
+              <label htmlFor="website">Leave this field empty</label>
+              <input autoComplete="off" id="website" name="website" tabIndex={-1} />
+            </div>
             <Field label="Full name" name="name" placeholder="Your name" required autoComplete="name" />
             <Field label="Email address" name="email" placeholder="you@example.com" required type="email" autoComplete="email" />
             <Field label="Organization" name="organization" placeholder="Optional" autoComplete="organization" />
@@ -173,10 +227,21 @@ function QuotePage() {
               <TextAreaField label="Describe the issue and tell me your town or area" name="details" placeholder="Share what you need, what's happening, and where you're based." required />
             </div>
             <div className="flex flex-wrap items-center gap-3 pt-1 sm:col-span-2">
-              <button className="ui-button ui-button-quote min-h-10 rounded-md px-4 py-2.5 text-sm" type="submit">
-                Send quote request ↗
+              <button
+                className="ui-button ui-button-quote min-h-10 rounded-md px-4 py-2.5 text-sm disabled:cursor-wait disabled:opacity-60"
+                disabled={isSubmitting}
+                type="submit"
+              >
+                {isSubmitting ? 'Sending request…' : 'Send quote request ↗'}
               </button>
-              <p className="text-xs text-muted">Please don’t include passwords or sensitive data.</p>
+              <p className="text-xs text-muted">
+                We’ll email your request to Tech with Ernie and send a brief receipt confirmation. Please don’t include passwords or sensitive data.
+              </p>
+              {submitError && (
+                <p className="text-sm text-red-700 sm:col-span-2" role="alert">
+                  {submitError}
+                </p>
+              )}
             </div>
           </form>
         </FormPanel>
@@ -199,6 +264,12 @@ function ConfirmationPage({
   kind: 'booking' | 'quote'
 }) {
   const isBooking = kind === 'booking'
+  const location = useLocation()
+  const confirmationSent =
+    typeof location.state !== 'object' ||
+    location.state === null ||
+    !('confirmationSent' in location.state) ||
+    location.state.confirmationSent !== false
 
   return (
     <section className="mx-auto flex max-w-6xl justify-center px-5 py-12 sm:px-8 sm:py-14 lg:px-10">
@@ -213,12 +284,16 @@ function ConfirmationPage({
         <p className="mt-3 text-base leading-6 text-muted">
           {isBooking
             ? 'In the live site, Ernie would email you to confirm the session time and send a video call link.'
-            : 'In the live site, Ernie would review your project details and reply within 2 business days.'}
+            : confirmationSent
+              ? 'Your request has been delivered. Ernie will review your project details and reply within 2 business days.'
+              : 'Your request has been delivered, but we could not send the confirmation email. Ernie will still review it and reply within 2 business days.'}
         </p>
-        <div className="mt-4 border-t border-line pt-4">
-          <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-leaf">Prototype preview</p>
-          <p className="mt-1 text-sm text-muted">No request was sent and no payment was collected.</p>
-        </div>
+        {isBooking && (
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-leaf">Prototype preview</p>
+            <p className="mt-1 text-sm text-muted">No request was sent and no payment was collected.</p>
+          </div>
+        )}
         <div className="mt-4 flex flex-wrap gap-3">
           <LinkButton to="/">Back to home</LinkButton>
           <LinkButton to={isBooking ? '/training' : '/resources'} variant="secondary">
