@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f8faf5;
+  --color-mist: #edf4e9;
+  --color-forest: #102a22;
+  --color-leaf: #287252;
+  --color-lime: #d7ff70;
+  --color-ink: #172f28;
+  --color-muted: #60736a;
+  --color-line: #dce5da;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #6c9b3b;
+  outline-offset: 3px;
+}
+
+.ui-button {
+  border: 0;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.ui-button-primary {
+  background-color: #d7ff70 !important;
+  color: #102a22 !important;
+}
+
+.ui-button-primary:hover {
+  background-color: #c8f05e !important;
+}
+
+.ui-button-secondary {
+  border: 1px solid #dce5da;
+  background-color: #f8faf5 !important;
+  color: #172f28 !important;
+}
+
+.ui-button-secondary:hover {
+  background-color: #edf4e9 !important;
+  color: #102a22 !important;
+}
+
+.ui-button-dark {
+  background-color: #102a22 !important;
+  color: #ffffff !important;
+}
+
+.ui-button-dark:hover {
+  background-color: #287252 !important;
+}
+
+.ui-button-quote {
+  background-color: #102a22 !important;
+  color: #d7ff70 !important;
+}
+
+.ui-button-quote:hover {
+  background-color: #287252 !important;
+  color: #ffffff !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.focus\:not-sr-only:focus {
+  position: fixed;
+  width: auto;
+  height: auto;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
