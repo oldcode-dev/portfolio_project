@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const currentYear = new Date().getFullYear()
@@ -74,13 +74,52 @@ function Brand() {
 }
 
 function SiteHeader() {
+  const location = useLocation()
+  const [mobileMenuState, setMobileMenuState] = useState({
+    open: false,
+    pathname: location.pathname,
+  })
+  const mobileMenuOpen =
+    mobileMenuState.open && mobileMenuState.pathname === location.pathname
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const closeMobileMenu = () =>
+    setMobileMenuState({ open: false, pathname: location.pathname })
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    const desktopViewport = window.matchMedia('(min-width: 640px)')
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuState({ open: false, pathname: location.pathname })
+        menuButtonRef.current?.focus()
+      }
+    }
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileMenuState({ open: false, pathname: location.pathname })
+      }
+    }
+
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    desktopViewport.addEventListener('change', closeOnDesktop)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+      desktopViewport.removeEventListener('change', closeOnDesktop)
+    }
+  }, [location.pathname, mobileMenuOpen])
+
   return (
     <header className="border-b border-line bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3.5 sm:gap-x-6 sm:px-8 lg:px-10">
         <Brand />
         <nav
           aria-label="Main navigation"
-          className="order-3 flex w-full items-center justify-between gap-1.5 text-xs sm:order-none sm:w-auto sm:justify-center sm:gap-6 sm:text-sm"
+          className="hidden items-center justify-center gap-6 text-sm sm:flex"
         >
           {navigation.map((item) => (
             <NavLink
@@ -97,15 +136,103 @@ function SiteHeader() {
             </NavLink>
           ))}
         </nav>
-        <NavLink
-          className="ui-button ui-button-quote whitespace-nowrap rounded-md px-3 py-2.5 text-xs sm:px-4 sm:text-sm"
-          to="/request-quote"
-        >
-          <span className="sm:hidden">Quote</span>
-          <span className="hidden sm:inline">Request a quote</span>
-          <span aria-hidden="true">↗</span>
-        </NavLink>
+        <div className="flex items-center gap-2">
+          <NavLink
+            className="ui-button ui-button-quote whitespace-nowrap rounded-md px-3 py-2.5 text-xs sm:px-4 sm:text-sm"
+            to="/request-quote"
+            onClick={closeMobileMenu}
+          >
+            <span className="sm:hidden">Quote</span>
+            <span className="hidden sm:inline">Request a quote</span>
+            <span aria-hidden="true">↗</span>
+          </NavLink>
+          <button
+            ref={menuButtonRef}
+            aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="grid size-10 place-items-center rounded-md border border-line text-ink transition-colors hover:bg-mist sm:hidden"
+            onClick={() =>
+              setMobileMenuState({
+                open: !mobileMenuOpen,
+                pathname: location.pathname,
+              })
+            }
+            type="button"
+          >
+            {mobileMenuOpen ? (
+              <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+              </svg>
+            )}
+          </button>
+        </div>
       </div>
+      {mobileMenuOpen && (
+        <button
+          aria-label="Close navigation menu"
+          className="fixed inset-0 z-40 bg-forest/40 sm:hidden"
+          onClick={() => {
+            closeMobileMenu()
+            menuButtonRef.current?.focus()
+          }}
+          tabIndex={-1}
+          type="button"
+        />
+      )}
+      {mobileMenuOpen && (
+        <aside
+          aria-label="Mobile navigation"
+          className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col border-r border-line bg-paper p-6 shadow-xl sm:hidden"
+          id="mobile-navigation"
+        >
+          <div className="flex items-center justify-between border-b border-line pb-5">
+            <Brand />
+            <button
+              aria-label="Close navigation menu"
+              className="grid size-10 place-items-center rounded-md text-ink transition-colors hover:bg-mist"
+              onClick={() => {
+                closeMobileMenu()
+                menuButtonRef.current?.focus()
+              }}
+              type="button"
+            >
+              <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
+          <nav aria-label="Mobile navigation links" className="mt-6 flex flex-col gap-1">
+            {navigation.map((item) => (
+              <NavLink
+                key={item.to}
+                end={item.to === '/'}
+                to={item.to}
+                onClick={closeMobileMenu}
+                className={({ isActive }) =>
+                  `rounded-md px-4 py-3 text-base font-medium transition-colors hover:bg-mist ${
+                    isActive ? 'bg-mist text-leaf' : 'text-ink'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            <NavLink
+              className="ui-button ui-button-quote mt-4 rounded-md px-4 py-3 text-center text-sm font-semibold"
+              to="/request-quote"
+              onClick={closeMobileMenu}
+            >
+              Request a quote
+              <span aria-hidden="true" className="ml-2">↗</span>
+            </NavLink>
+          </nav>
+        </aside>
+      )}
     </header>
   )
 }
