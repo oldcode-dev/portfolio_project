@@ -285,8 +285,8 @@ function ConfirmationPage({
           {isBooking
             ? 'In the live site, Ernie would email you to confirm the session time and send a video call link.'
             : confirmationSent
-              ? 'Your request has been delivered. Ernie will review your project details and reply within 2 business days.'
-              : 'Your request has been delivered, but we could not send the confirmation email. Ernie will still review it and reply within 2 business days.'}
+              ? 'Thanks for reaching out. Ernie has received your quote request and will review your project details and reply within 2 business days.'
+              : 'Your quote request has been received, but we could not send a receipt email. Ernie will still review your details and reply within 2 business days.'}
         </p>
         {isBooking && (
           <div className="mt-4 border-t border-line pt-4">
