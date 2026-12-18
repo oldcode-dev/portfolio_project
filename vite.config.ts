@@ -3,6 +3,6 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/portfolio_project/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/portfolio_project/' : '/',
   plugins: [react(), tailwindcss()],
 })
