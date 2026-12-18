@@ -132,7 +132,7 @@ function HomePage() {
             alt="Ernie, IT support specialist and web developer"
             className="aspect-square w-20 rounded-md object-cover object-top md:w-24"
             loading="lazy"
-            src="/ernie.png"
+            src={`${import.meta.env.BASE_URL}ernie.png`}
           />
           <div>
             <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-leaf">02 / Meet your specialist</p>

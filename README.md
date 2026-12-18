@@ -42,3 +42,8 @@ src/
 - `npm run build` type-checks and builds the site for production.
 - `npm run preview` serves the production build locally.
 - `npm run lint` runs Oxlint.
+
+## GitHub Pages
+
+Pushing to `master` builds the Vite app and deploys it with GitHub Actions to
+https://oldcode-dev.github.io/portfolio_project/.

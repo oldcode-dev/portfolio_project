@@ -44,7 +44,7 @@ function AboutPage() {
               alt="Ernie, IT support specialist and web developer in Ghana"
               className="aspect-[4/3] w-full rounded-md object-cover object-top"
               loading="lazy"
-              src="/ernie.png"
+              src={`${import.meta.env.BASE_URL}ernie.png`}
             />
             <figcaption className="flex justify-between px-1 pt-2 font-mono text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-leaf">
               <span>Ernie / Tech support</span>
